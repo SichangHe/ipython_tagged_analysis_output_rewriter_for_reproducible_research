@@ -1,32 +1,43 @@
 # ipython_tagged_analysis_output_rewriter_for_reproducible_research
 
-Purpose: extract DW1's tagged-output rewriter for notebook-like analysis scripts
-that remain plain Python files.
+Plain-Python analysis scripts can keep notebook-like cached output blocks
+without hidden notebook state. The package rewrites the triple-quoted block
+following one tagged output call.
 
-Original DW1 sources:
+## usage
 
-- `../dw1/src/degentweb/data_analysis_rewrite.py`
-- `../dw1/scripts/run_webis_analysis_ipython.py`
-- examples in `../dw1/src/degentweb/classifying/*_analysis.py`
+```python
+from ipython_tagged_analysis_output_rewriter_for_reproducible_research import (
+    rewrite_script,
+)
 
-Initial contents to extract:
+SCRIPT = __file__
 
-- `rewrite_script(script, tag, content, ...)`
-- CLI wrapper for updating one tag
-- optional IPython runner with timeout/watchdog support
-- golden-file tests for insertion, replacement, large-output spill, and syntax
-  edge cases
+def w(tag: str, content: object) -> None:
+    rewrite_script(SCRIPT, tag, content)
 
-Dependencies:
+w("row_count", 42)
 
-- stdlib for the core rewriter
-- optional `ipython`
+"""
+42
+"""
+```
 
-Extraction notes:
+The CLI reads replacement content from stdin:
 
-- keep tag format strict snake_case
-- reject duplicate tags loudly
-- preserve line endings
-- document the convention: a `w(tag, content)` call is followed by its cached
-  triple-quoted output block
+```sh
+printf 'new report\n' | rewrite-analysis-output analysis.py row_count
+```
 
+## rules
+
+- tags must be strict snake_case
+- each tag must appear exactly once in the script
+- the cached output block is a triple-double-quoted heredoc
+- outputs larger than `--max-inline-chars` are written to a side file and the
+  heredoc stores a pointer
+
+## public extraction boundary
+
+DW1-specific analysis runners, paths, and cohort names are excluded. The core
+rewriter is stdlib-only.

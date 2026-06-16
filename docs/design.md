@@ -1,0 +1,21 @@
+design
+
+- extracted core
+  - strict snake_case tag validation
+  - unique quoted-tag lookup
+  - triple-double-quoted heredoc insertion or replacement
+  - large-output side files
+  - stdin CLI
+- excluded DW1 glue
+  - project-specific analysis paths
+  - cohort names
+  - IPython execution orchestration
+- control flow
+  - find the unique tag line
+  - tokenize source to locate the end of the statement
+  - replace the following heredoc block when present
+  - otherwise insert a new output block before the next paragraph
+- assumptions
+  - each tag appears once
+  - output text does not contain triple-double quotes
+  - scripts are plain UTF-8 Python files
